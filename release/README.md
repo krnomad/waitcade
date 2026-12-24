@@ -10,6 +10,15 @@
 
 macOS에서 Python 3.9 이상과 UTF-8 터미널이 필요합니다. 10종 모두 즐기려면 80열 24행 이상을 권장합니다. 72~79열에서는 MOONFIN과 ECLIPSE를 지원합니다. 이 패키지는 Python 표준 라이브러리를 사용합니다. 에이전트와 함께 쓰려면 해당 CLI를 따로 설치하고 로그인하세요.
 
+[PyPI](https://pypi.org/project/waitcade/)에서 설치하면 어느 폴더에서나 `waitcade` 명령을 사용할 수 있습니다.
+
+```sh
+pip install waitcade
+waitcade trial
+```
+
+uv를 사용한다면 `uv tool install waitcade`로 설치하거나 `uvx waitcade trial`로 바로 체험하세요.
+
 **ZIP**을 풀고 macOS에서 `Trial.command`를 열면 계정 없이 모의 작업을 시작합니다. 실제 작업은 `Claude.command`, `Codex.command` 또는 `AGY.command`로 시작하세요. 다운로드한 실행 파일은 출처와 내용을 확인하세요. 터미널에서는 압축을 푼 폴더에서 다음 명령 중 하나를 실행합니다.
 
 ```sh
@@ -50,11 +59,11 @@ waitcade claude
 - [Claude 전체 화면](https://code.claude.com/docs/en/terminal-config)은 환경 변수 설정이 없을 때만 활성화합니다. Claude Code 2.1.335 미만에서는 별도 중단 훅이 없어 Esc나 Ctrl+C를 에이전트로 전달하면서 안내를 숨깁니다.
 - 상태 폴더는 `${XDG_STATE_HOME:-$HOME/.local/state}/waitcade`입니다. 실제 세 CLI와 `play`는 `library/slots`를 공유합니다. `trial`과 `demo`는 별도 저장소를 씁니다. 전용 폴더는 Claude의 경우 `claude-playground`, 나머지는 `installs/<설치 ID>/` 아래에 있습니다. 경로를 옮기면 새 폴더가 생길 수 있습니다.
 - WAITCADE 훅은 요청과 답변 본문을 저장하지 않습니다. 작업 상태, 시각, 임의 토큰과 제공된 턴 ID를 로컬에 기록합니다. 각 CLI의 대화 기록 설정은 별도로 적용됩니다.
-- 제거하려면 ZIP을 푼 폴더를 삭제하거나 `uv tool uninstall waitcade`를 실행합니다. 기존 프로젝트에 추가한 훅은 먼저 확인해 WAITCADE 항목만 제거하세요. 전용 폴더와 저장 기록은 남습니다.
+- 제거하려면 설치 방법에 맞춰 `pip uninstall waitcade` 또는 `uv tool uninstall waitcade`를 실행합니다. ZIP 사용자는 압축을 푼 폴더를 삭제합니다. 기존 프로젝트에 추가한 훅은 먼저 확인해 WAITCADE 항목만 제거하세요. 전용 폴더와 저장 기록은 남습니다.
 
 ## English
 
-Play ten terminal games while Claude Code, Codex CLI or Antigravity CLI works. Requires Python 3.9+ and a UTF-8 POSIX terminal. Tested on macOS. Use 80×24 or larger. In the extracted directory, run `./waitcade trial --lang en` for an offline demo. After wheel installation use `WAITCADE_LANG=en waitcade claude`, `waitcade codex` or `waitcade agy`. Each CLI requires its own installation and login.
+Play ten terminal games while Claude Code, Codex CLI or Antigravity CLI works. Requires Python 3.9+ and a UTF-8 POSIX terminal. Tested on macOS. Use 80×24 or larger. Install from [PyPI](https://pypi.org/project/waitcade/) with `pip install waitcade` or `uv tool install waitcade`, then run `waitcade trial --lang en`. In the extracted ZIP directory, run `./waitcade trial --lang en` for an offline demo. After installation use `WAITCADE_LANG=en waitcade claude`, `waitcade codex` or `waitcade agy`. Each CLI requires its own installation and login.
 
 Click the bottom row or press F8 to resume and F9 to browse. Enter returns to the agent when a response arrives. Space continues playing. The launcher, MOONFIN and ECLIPSE support English and Korean. The other eight games use Korean in-game.
 

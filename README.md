@@ -1,5 +1,7 @@
 # WAITCADE
 
+[![PyPI](https://img.shields.io/pypi/v/waitcade)](https://pypi.org/project/waitcade/) [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB)](https://pypi.org/project/waitcade/#files)
+
 **Play a round while your coding agent works.** Ten terminal games for Claude Code, Codex CLI and Antigravity CLI. When the reply arrives, your game saves and pauses. Press Enter to read the answer, then pick up where you left off during the next task.
 
 **English** · [한국어](README.ko.md) · [Game library](#ten-games) · [Build and release](release/BUILD.md)
@@ -10,43 +12,42 @@
 
 The invitation appears about three seconds into a task. Until you choose a game, your input stays with the agent. If the task finishes first, the invitation never appears.
 
-## Try it in one minute
+## Install from PyPI and try it
 
-Use Python 3.9+ in a UTF-8 POSIX terminal. Tested on macOS. At **80×24** or larger all ten games are available. At 72–79 columns, choose MOONFIN or ECLIPSE.
+[WAITCADE on PyPI](https://pypi.org/project/waitcade/) requires Python 3.9+ and a UTF-8 POSIX terminal. Tested on macOS.
 
 ```sh
-git clone https://github.com/krnomad/waitcade.git
-cd waitcade
-python3 waitcade/arcade.py trial --lang en
+pip install waitcade
+waitcade trial --lang en
 ```
 
-The trial simulates a 12-second task, needs no account and keeps separate saves. On macOS, you can also open [Trial.command](waitcade/Trial.command).
+Prefer [uv](https://docs.astral.sh/uv/)? Install with `uv tool install waitcade` or try it directly with `uvx waitcade trial --lang en`. The offline trial simulates a 12-second task, needs no account and keeps separate saves.
 
 1. Click **Games** or press **F9**. Choose a game with ↑/↓ and Enter. Esc closes the library.
 2. When the task finishes, press **Enter** to return to the reply or **Space** to keep playing.
 3. Start another task. Click the left button or press **F8** to resume the most recent save that fits your terminal. With no saves, it starts ECLIPSE.
 
-If clicks do not reach the CLI, use the function keys. Some Mac keyboards require Fn. To play independently, run `python3 waitcade/arcade.py play --lang en`.
+To play independently, run `waitcade play --lang en`. At **80×24** or larger all ten games are available. At 72–79 columns, choose MOONFIN or ECLIPSE. If clicks do not reach the CLI, use F8 and F9. Some Mac keyboards require Fn.
 
 ## Use your agent
 
-Install and sign in to your preferred CLI. Run one of these from the repository root. Each starts a new session in a dedicated workspace. Existing sessions stay separate.
+Install and sign in to your preferred CLI, then run one of the commands below. Each starts a new session in a dedicated workspace. Existing sessions stay separate.
 
-| Agent | Command | macOS launcher | First launch |
-| --- | --- | --- | --- |
-| Claude Code | `WAITCADE_LANG=en python3 waitcade/arcade.py claude` | [Claude.command](waitcade/Claude.command) | Session-only hooks, plan mode |
-| Codex CLI | `WAITCADE_LANG=en python3 waitcade/arcade.py codex` | [Codex.command](waitcade/Codex.command) | Read-only sandbox, review five local hooks with `/hooks` |
-| Antigravity CLI | `WAITCADE_LANG=en python3 waitcade/arcade.py agy` | [AGY.command](waitcade/AGY.command) | Project-local hooks and full-screen mode |
+| Agent | Command | First launch |
+| --- | --- | --- |
+| Claude Code | `WAITCADE_LANG=en waitcade claude` | Session-only hooks, plan mode |
+| Codex CLI | `WAITCADE_LANG=en waitcade codex` | Read-only sandbox, review five local hooks with `/hooks` |
+| Antigravity CLI | `WAITCADE_LANG=en waitcade agy` | Project-local hooks and full-screen mode |
 
-To install the command locally with [uv](https://docs.astral.sh/uv/), build from this checkout using uv 0.10.x. The games have no third-party Python runtime dependencies.
+To use Claude Code in your current project, run this from the project directory.
 
 ```sh
-python3 release/build.py
-uv tool install ./dist/waitcade-0.1.0-py3-none-any.whl
 WAITCADE_LANG=en waitcade claude --workspace "$PWD"
 ```
 
 **Before using an existing project**, review the folder and commands. Adding `--workspace "$PWD"` uses the project's normal permissions. Claude passes hooks for this session only. Codex and AGY can create `.codex/hooks.json` or `.agents/hooks.json` in that project. If the hook settings conflict, WAITCADE stops and leaves them intact. Keep machine-specific paths out of shared commits. For setup and removal see the [installation guide](release/README.md).
+
+If you have the source or portable ZIP, macOS also supports `Trial.command`, `Claude.command`, `Codex.command` and `AGY.command`. See the [source guide](waitcade/README.md).
 
 ## Ten games
 
