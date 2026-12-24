@@ -1,0 +1,348 @@
+"""Reversible user integration. Only interactive shells wrap the real CLIs."""
+
+import fcntl
+import json
+import os
+import shlex
+import shutil
+import stat
+import sys
+import tempfile
+from pathlib import Path
+
+AGENTS = ("codex", "claude", "agy")
+BEGIN = "# >>> WAITCADE >>>"
+END = "# <<< WAITCADE <<<"
+
+SUBCOMMANDS = {
+    "codex": "exec e review login logout mcp plugin app-server remote-control app completion update doctor sandbox debug queue archive delete migrate-rollouts migrate-nfs-db unarchive exec-server features help",
+    "claude": "auth agents doctor install mcp plugin plugins setup-token update upgrade help remote-control serve",
+    "agy": "acp agent agents changelog conversations help install login logout mcp mic-serve models plugin plugins remote-control server update usage",
+}
+
+
+def interactive(agent, args):
+    skip = {"--version", "-V", "--help", "-h", "--remote", "--cloud", "--oss-server"}
+    if agent in ("claude", "agy"):
+        skip.update(("-v", "-p", "--print", "--input-format", "--output-format"))
+    if agent == "claude":
+        skip.update(("--settings", "--bare", "--sdk-url"))
+    if agent == "agy":
+        skip.update(("--prompt", "--server", "--hub", "--remote-agent"))
+    if not sys.stdin.isatty() or not sys.stdout.isatty():
+        return False
+    if any(arg.partition("=")[0] in skip for arg in args):
+        return False
+    # Preserve management and scripting commands even after global flags.
+    return not any(arg in SUBCOMMANDS[agent].split() for arg in args)
+
+
+def root():
+    return Path.home() / ".config/waitcade"
+
+
+def profiles(shell):
+    home = Path.home()
+    if shell == "zsh":
+        return [Path(os.getenv("ZDOTDIR") or home).absolute() / ".zshrc"]
+    if shell != "bash":
+        raise ValueError("Choose --shell zsh or --shell bash.")
+    files = [home / ".bashrc"]
+    for name in (".bash_profile", ".bash_login", ".profile"):
+        if (home / name).exists():
+            files.append(home / name)
+            break
+    else:
+        files.append(home / ".bash_profile")
+    return files
+
+
+def hook_file(agent):
+    if agent == "codex":
+        folder = Path(os.getenv("CODEX_HOME") or Path.home() / ".codex").expanduser()
+        if not folder.is_absolute():
+            raise ValueError("CODEX_HOME must be absolute")
+        return folder / "hooks.json"
+    return Path.home() / ".gemini/config/hooks.json"
+
+
+def read(path):
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise ValueError(f"Refusing to replace a link or special file: {path}")
+    return path.read_bytes() if path.exists() else None
+
+
+def parse(data, path):
+    if data is None:
+        return {}
+
+    def unique(items):
+        result = dict(items)
+        if len(result) != len(items):
+            raise ValueError(f"Duplicate JSON keys in {path}")
+        return result
+
+    try:
+        obj = json.loads(data, object_pairs_hook=unique)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Invalid JSON in {path}: {exc}") from exc
+    if not isinstance(obj, dict):
+        raise TypeError(f"Expected a JSON object in {path}")
+    return obj
+
+
+def encode(data):
+    return (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode()
+
+
+def write(path, data):
+    if data is None:
+        path.unlink(missing_ok=True)
+        return
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    mode = stat.S_IMODE(path.stat().st_mode) if path.exists() else 0o600
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        name = Path(tmp.name)
+        try:
+            tmp.write(data)
+            tmp.flush()
+            os.fchmod(tmp.fileno(), mode)
+            os.replace(name, path)
+        finally:
+            name.unlink(missing_ok=True)
+
+
+class Changes:
+    """Plan the whole edit before writing. Roll back earlier writes on failure."""
+
+    def __init__(self):
+        self.original = {}
+        self.result = {}
+
+    def get(self, path):
+        if path not in self.original:
+            self.original[path] = read(path)
+        return self.result.get(path, self.original[path])
+
+    def apply(self, dry_run):
+        written = []
+        try:
+            for path, data in self.result.items():
+                if self.original[path] == data:
+                    continue
+                if read(path) != self.original[path]:
+                    raise ValueError(f"File changed during setup: {path}")
+                print(("Would change " if dry_run else "Updating ") + str(path))
+                if not dry_run:
+                    write(path, data)
+                    written.append(path)
+        except BaseException:
+            for path in reversed(written):
+                if read(path) == self.result[path]:
+                    write(path, self.original[path])
+            raise
+
+
+def shell_code(agents, script):
+    lines = ["# Generated by WAITCADE. Remove with waitcade disable."]
+    python = shlex.quote(sys.executable)
+    source = shlex.quote(str(script))
+    guard = shlex.quote(str(root() / "enabled.json"))
+    for agent in agents:
+        lines.append(f"""if ! alias {agent} >/dev/null 2>&1 && ! typeset -f {agent} >/dev/null 2>&1; then
+  function {agent} {{
+    if [[ -t 0 && -t 1 && -z "${{WAITCADE_BRIDGE:-}}" && "${{WAITCADE_OFF:-}}" != 1 && -f {guard} && -x {python} && -f {source} ]]; then
+      {python} {source} _auto {agent} "$@"
+    else
+      command {agent} "$@"
+    fi
+  }}
+fi""")
+    return "\n".join(lines) + "\n"
+
+
+def install_shell(changes, shell, agents, script):
+    loader = root() / "shell.sh"
+    if changes.get(loader) is not None:
+        raise ValueError(f"Existing shell script preserved: {loader}")
+    code = shell_code(agents, script)
+    changes.result[loader] = code.encode()
+    q = shlex.quote(str(loader))
+    variable = "ZSH_VERSION" if shell == "zsh" else "BASH_VERSION"
+    block = f"""{BEGIN}
+if [ -n "${{{variable}:-}}" ] && [ -r {q} ]; then
+  case $- in *i*) . {q} ;; esac
+fi
+{END}
+"""
+    entries = []
+    for path in profiles(shell):
+        data = changes.get(path)
+        old = data or b""
+        if BEGIN.encode() in old or END.encode() in old:
+            raise ValueError(f"Existing WAITCADE block preserved: {path}")
+        added = ("\n" if old and not old.endswith(b"\n") else "") + block
+        changes.result[path] = old + added.encode()
+        entries.append({"path": str(path), "created": data is None, "block": added})
+    return {"code": code, "profiles": entries}
+
+
+def hook_config(agent, config, script):
+    # Native hooks also run in unwrapped sessions. Avoid even launching Python there.
+    spec = config(agent)
+    python = shlex.quote(sys.executable)
+    source = shlex.quote(str(script))
+    cmd = (
+        'if [ -n "${WAITCADE_BRIDGE:-}" ] && '
+        f"[ -x {python} ] && [ -f {source} ]; then "
+        f"exec {python} {source} hook {agent}; else echo '{{}}'; fi"
+    )
+    group = "hooks" if agent == "codex" else "waitcade"
+    events = spec[group]
+    for entries in events.values():
+        handler = entries[0] if agent == "agy" else entries[0]["hooks"][0]
+        handler["command"] = shlex.join(["/bin/sh", "-c", cmd])
+    return group, events
+
+
+def install_hooks(changes, agent, config, script):
+    path = hook_file(agent)
+    data = changes.get(path)
+    obj = parse(data, path)
+    group, events = hook_config(agent, config, script)
+    if agent == "agy" and group in obj:
+        raise ValueError(f"Existing waitcade hooks preserved: {path}")
+    created_group = group not in obj
+    target = obj.setdefault(group, {})
+    if not isinstance(target, dict):
+        raise TypeError(f"Invalid {group} in {path}")
+    created_keys = []
+    for key, values in events.items():
+        if key not in target:
+            created_keys.append(key)
+        current = target.setdefault(key, [])
+        if not isinstance(current, list) or values[0] in current:
+            raise ValueError(f"Conflicting {key} hooks in {path}")
+        current.extend(values)
+    changes.result[path] = encode(obj)
+    return {
+        "path": str(path),
+        "group": group,
+        "events": events,
+        "created": data is None,
+        "created_group": created_group,
+        "created_keys": created_keys,
+    }
+
+
+def remove(changes, state):
+    for entry in state["profiles"]:
+        path = Path(entry["path"])
+        data = changes.get(path)
+        if data is None:
+            continue
+        marker = entry["block"].encode()
+        if marker not in data and BEGIN.encode() in data:
+            raise ValueError(f"Edited WAITCADE block preserved: {path}")
+        if marker in data:
+            new = data.replace(marker, b"", 1)
+            changes.result[path] = None if entry["created"] and not new else new
+    loader = root() / "shell.sh"
+    if changes.get(loader) not in (None, state["code"].encode()):
+        raise ValueError(f"Edited WAITCADE script preserved: {loader}")
+    changes.result[loader] = None
+    for entry in state["native"].values():
+        path = Path(entry["path"])
+        data = changes.get(path)
+        obj = parse(data, path)
+        target = obj.get(entry["group"], {})
+        if not isinstance(target, dict):
+            raise TypeError(f"Invalid hooks in {path}")
+        changed = False
+        for key, values in entry["events"].items():
+            current = target.get(key, [])
+            if not isinstance(current, list):
+                raise TypeError(f"Invalid {key} in {path}")
+            if values[0] in current:
+                current.remove(values[0])
+                changed = True
+                if not current and key in entry["created_keys"]:
+                    del target[key]
+        if changed:
+            if not target and entry["created_group"]:
+                del obj[entry["group"]]
+            changes.result[path] = None if entry["created"] and not obj else encode(obj)
+
+
+def status(state, script):
+    if not state:
+        print("WAITCADE disabled")
+        return
+    problems = []
+    if read(root() / "shell.sh") != shell_code(state["agents"], script).encode():
+        problems.append("shell script or install path")
+    for item in state["profiles"]:
+        if item["block"].encode() not in (read(Path(item["path"])) or b""):
+            problems.append(item["path"])
+    print("Shell:", state["shell"], *[p["path"] for p in state["profiles"]])
+    for agent in state["agents"]:
+        if not shutil.which(agent):
+            problems.append(agent + " not on PATH")
+        entry = state["native"].get(agent)
+        if entry:
+            path = Path(entry["path"])
+            group = parse(read(path), path).get(entry["group"])
+            if (
+                path != hook_file(agent)
+                or not isinstance(group, dict)
+                or any(
+                    not isinstance(group.get(k), list) or v[0] not in group[k]
+                    for k, v in entry["events"].items()
+                )
+            ):
+                problems.append(str(path))
+        print(agent, entry["path"] if entry else "session hooks")
+    if problems:
+        raise ValueError("Incomplete setup: " + ", ".join(problems))
+    print("WAITCADE configured. Open a new interactive shell. Check 'type <agent>' for conflicts.")
+    if "codex" in state["agents"]:
+        print("Codex: review and trust WAITCADE commands in /hooks before playing.")
+
+
+def manage(args, config, script):
+    path = root() / "enabled.json"
+    if root().is_symlink():
+        raise ValueError(f"Existing link preserved: {root()}")
+    if args.action == "status":
+        return status(parse(read(path), path), script)
+    dry = args.dry_run
+    if not dry:
+        root().mkdir(parents=True, exist_ok=True, mode=0o700)
+    # Lock the directory without creating any files during a preview.
+    fd = os.open(root() if root().exists() else Path.home(), os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        changes = Changes()
+        previous = parse(changes.get(path), path)
+        if previous:
+            remove(changes, previous)
+        if args.action == "disable":
+            changes.result[path] = None
+        else:
+            shell = args.shell or Path(os.getenv("SHELL", "")).name
+            agents = list(dict.fromkeys(args.agents or [a for a in AGENTS if shutil.which(a)]))
+            if not agents or any(a not in AGENTS or not shutil.which(a) for a in agents):
+                raise ValueError("Choose installed commands from codex, claude, agy.")
+            state = install_shell(changes, shell, agents, script)
+            native = {a: install_hooks(changes, a, config, script) for a in agents if a != "claude"}
+            state.update(agents=agents, shell=shell, native=native)
+            changes.result[path] = encode(state)
+        changes.apply(dry)
+        if dry:
+            print("Preview only. No changes made.")
+        elif args.action == "enable":
+            status(state, script)
+        else:
+            print("WAITCADE disabled. Start a new shell. Saves and project files were kept.")
+    finally:
+        os.close(fd)

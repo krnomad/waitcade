@@ -2,6 +2,10 @@
 
 배포본은 [설치 및 사용 안내](../release/README.md)를 참고한다. 이 문서의 경로는 소스에서 실행하는 경우다. 패키지에서는 `python3 waitcade/arcade.py` 대신 `waitcade`를 사용한다.
 
+## 평소 CLI 명령으로 시작
+
+0.2.0 이상을 설치한 뒤 `waitcade enable`을 한 번 실행한다. 새 대화형 zsh 또는 Bash에서 평소 쓰는 `codex`, `claude`, `agy` 명령이 현재 작업 폴더를 유지하며 하단 초대를 지원한다. 사용자 범위 변경은 `waitcade enable --dry-run`으로 미리 확인한다. Codex는 `/hooks`에서 검토가 필요하다. `waitcade status`로 구성을 검사하고 삭제 전에 `waitcade disable`로 해제한다. [설치와 삭제 프롬프트](../README.ko.md)를 참고한다. 아래 전용 실행기는 이 설정과 별도로 사용할 수 있다.
+
 ## Claude Code에서 바로 시작
 
 macOS에서는 [Claude.command](Claude.command)를 더블 클릭하거나 터미널에서 실행한다.

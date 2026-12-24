@@ -1,16 +1,18 @@
 # WAITCADE  [![PyPI](https://img.shields.io/pypi/v/waitcade)](https://pypi.org/project/waitcade/) [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB)](https://pypi.org/project/waitcade/#files)
 
-**English** · [한국어](README.ko.md) · [Ten games](#ten-games) · [Manual install](#install-from-pypi-and-try-it) · [Use your agent](#use-your-agent)
+**English** · [한국어](README.ko.md) · [Ten games](#ten-games) · [Manual install](#install-from-pypi-and-try-it) · [Use your agent](#use-your-agent) · [Uninstall](#disconnect-and-uninstall)
 
 **Play a round while your coding agent works.** Your game saves when the reply arrives. Resume it on the next task.
 
 **Copy this prompt into your coding agent to install WAITCADE.**
 
 ```text
-Install waitcade from PyPI with uv tool install waitcade, pipx, or a dedicated
-virtual environment. Leave my projects and agent settings unchanged. Verify
-waitcade --version. Show me how to run the English trial in a new terminal
-and launch it with whichever of Claude Code, Codex CLI or Antigravity I have.
+Install or upgrade waitcade from PyPI to 0.2.0+ for my user account.
+If unavailable, use the 0.2.0 wheel built from this checkout.
+Check waitcade --version and preview changes with waitcade enable --dry-run.
+Run waitcade enable for my installed CLIs, then verify with waitcade status.
+Keep existing hooks, aliases and project files. Leave Codex hook trust to me.
+Show me how to use my normal commands in a new terminal.
 ```
 
 <p align="center">
@@ -87,14 +89,18 @@ Click a preview for the controls. MOONFIN and ECLIPSE support English and Korean
 
 ## Install from PyPI and try it
 
-[WAITCADE on PyPI](https://pypi.org/project/waitcade/) requires Python 3.9+ and a UTF-8 POSIX terminal. Tested on macOS.
+Use Python 3.9+ and a UTF-8 POSIX terminal. Tested on macOS. Installing from [PyPI](https://pypi.org/project/waitcade/) adds the command. **Version 0.2.0+** also supports one-time shell setup.
 
 ```sh
-pip install waitcade
-waitcade trial --lang en
+uv tool install 'waitcade>=0.2.0'
+waitcade --version
+waitcade enable
+waitcade status
 ```
 
-Prefer [uv](https://docs.astral.sh/uv/)? Install with `uv tool install waitcade` or try it directly with `uvx waitcade trial --lang en`. The offline trial simulates a 12-second task, needs no account and keeps separate saves.
+For an existing installation, upgrade with the same tool, for example `uv tool upgrade waitcade` or `python3 -m pip install -U 'waitcade>=0.2.0'`. If PyPI still lists only 0.1.0, [build from this checkout](release/BUILD.md) and run `uv tool install ./dist/waitcade-0.2.0-py3-none-any.whl`.
+
+For a quick preview, run `uvx waitcade trial --lang en` or `waitcade trial --lang en` after installation. The offline trial simulates a 12-second task and keeps separate saves. Use a persistent installation for `enable` because the hooks reference its location.
 
 ## Play while you wait
 
@@ -110,27 +116,38 @@ The invitation appears about three seconds into a task. Until you choose a game,
 
 To play independently, run `waitcade play --lang en`. At **80×24** or larger all ten games are available. At 72–79 columns, choose MOONFIN or ECLIPSE. If clicks do not reach the CLI, use F8 and F9. Some Mac keyboards require Fn.
 
+The launcher defaults to Korean. Set `WAITCADE_LANG=en` for English or `auto` to follow your locale. Use `WAITCADE_DELAY=1` to show the invitation after one second.
+
 ## Use your agent
 
-Install and sign in to your preferred CLI, then run one of the commands below. Each starts a new session in a dedicated workspace. Existing sessions stay separate.
+After running `waitcade enable` once, **open a new terminal**. Use your usual commands in any project. Existing sessions stay separate.
 
-| Agent | Command | First launch |
-| --- | --- | --- |
-| Claude Code | `WAITCADE_LANG=en waitcade claude` | Session-only hooks, plan mode |
-| Codex CLI | `WAITCADE_LANG=en waitcade codex` | Read-only sandbox, review five local hooks with `/hooks` |
-| Antigravity CLI | `WAITCADE_LANG=en waitcade agy` | Project-local hooks and full-screen mode |
+| Usual command | How it connects |
+| --- | --- |
+| `codex` | Adds [user hooks](https://learn.chatgpt.com/docs/hooks) to `$CODEX_HOME/hooks.json`, normally `~/.codex/hooks.json`. Review and trust the five WAITCADE hooks yourself in `/hooks` on first launch. |
+| `claude` | Passes [Claude Code hooks](https://code.claude.com/docs/en/hooks) via `--settings` for this session only. Your Claude settings file stays untouched. |
+| `agy` | Adds a `waitcade` group to [AGY user hooks](https://antigravity.google/docs/hooks/?tab=cli) in `~/.gemini/config/hooks.json`. |
 
-To use Claude Code in your current project, run this from the project directory.
+Hooks signal task progress. Interactive zsh and Bash functions connect the terminal for the bottom row and game controls. Setup leaves project files, working directory and agent permission settings alone.
 
-```sh
-WAITCADE_LANG=en waitcade claude --workspace "$PWD"
+- Preview with `waitcade enable --dry-run`. By default it connects supported CLIs on PATH. Rerunning with names, for example `waitcade enable codex claude`, replaces the previous selection.
+- A marked block loads from `.zshrc` or from `.bashrc` and the Bash login profile. Override shell detection with `--shell zsh` or `--shell bash`. Setup records live in `~/.config/waitcade/`.
+- `waitcade status` checks files. Use `type codex` in a new shell to verify the function loaded. Existing aliases and functions take precedence. Use `command codex` to skip once. Pipes, `codex exec`, `claude -p` and `agy --print` pass through.
+- For a separate playground, you can still use `waitcade codex`, `waitcade claude` or `waitcade agy`. [Manual setup and limitations](release/README.md)
+
+## Disconnect and uninstall
+
+Copy this prompt into your coding agent.
+
+```text
+Find my WAITCADE installation and how it was installed. For 0.2.0 or later,
+run waitcade disable first and confirm with waitcade status. If that fails,
+stop before uninstalling and tell me why. Version 0.1.0 has no disable step.
+Use the original package manager to remove just waitcade. Preserve game saves,
+other hooks and project files. Verify the original commands in a new shell.
 ```
 
-**Before using an existing project**, review the folder and commands. Adding `--workspace "$PWD"` uses the project's normal permissions. Claude passes hooks for this session only. Codex and AGY can create `.codex/hooks.json` or `.agents/hooks.json` in that project. If the hook settings conflict, WAITCADE stops and leaves them intact. Keep machine-specific paths out of shared commits. For setup and removal see the [installation guide](release/README.md).
-
-If you have the source or portable ZIP, macOS also supports `Trial.command`, `Claude.command`, `Codex.command` and `AGY.command`. See the [source guide](waitcade/README.md).
-
-The launcher defaults to Korean. Set `WAITCADE_LANG=en` for English or `auto` to follow your locale. Use `WAITCADE_DELAY=1` to show the invitation after one second.
+For manual removal, **run `waitcade disable` before uninstalling**. You can stop there and keep the games. Check `waitcade status`, then use the matching command, `uv tool uninstall waitcade`, `pipx uninstall waitcade` or `python3 -m pip uninstall waitcade`. Open a fresh terminal. Previously added project hooks are left intact.
 
 ## What stays on your machine
 

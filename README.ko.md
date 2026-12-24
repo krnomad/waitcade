@@ -1,16 +1,18 @@
 # WAITCADE  [![PyPI](https://img.shields.io/pypi/v/waitcade)](https://pypi.org/project/waitcade/) [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB)](https://pypi.org/project/waitcade/#files)
 
-[English](README.md) · **한국어** · [게임 10종](#게임-10종) · [직접 설치](#pypi에서-설치하고-체험하기) · [에이전트 연결](#에이전트-연결하기)
+[English](README.md) · **한국어** · [게임 10종](#게임-10종) · [직접 설치](#pypi에서-설치하고-체험하기) · [에이전트 연결](#에이전트-연결하기) · [연결 해제와 삭제](#연결-해제와-삭제)
 
 **코딩 에이전트가 일하는 동안 터미널에서 한 판.** 답변이 오면 게임이 저장되고, 다음 작업에서 이어갈 수 있어요.
 
 **아래 프롬프트를 복사해 코딩 에이전트에게 보내세요.**
 
 ```text
-PyPI에서 waitcade를 설치해 줘. uv tool install waitcade를 우선 사용하고,
-uv가 없으면 pipx나 별도 가상환경을 써 줘. 프로젝트와 에이전트 설정은 그대로 둬.
-waitcade --version으로 설치를 확인하고 새 터미널에서 체험하는 방법과
-내 컴퓨터에 설치된 Claude Code, Codex CLI, Antigravity CLI용 실행 명령을 알려 줘.
+PyPI에서 waitcade 0.2.0 이상을 사용자 전용으로 설치하거나 기존 설치를 업그레이드해 줘.
+PyPI에 없다면 이 저장소에서 빌드한 0.2.0 wheel을 사용해 줘.
+waitcade --version을 확인하고, waitcade enable --dry-run으로 변경 경로를 확인해 줘.
+waitcade enable로 설치된 CLI를 내 셸에 연결하고 waitcade status로 검증해 줘.
+기존 훅과 별칭을 보존하고 프로젝트 파일은 변경하지 마. Codex 훅 승인은 내가 할게.
+새 터미널에서 평소 명령을 쓰는 방법을 알려 줘.
 ```
 
 <p align="center">
@@ -87,14 +89,18 @@ waitcade --version으로 설치를 확인하고 새 터미널에서 체험하는
 
 ## PyPI에서 설치하고 체험하기
 
-[WAITCADE on PyPI](https://pypi.org/project/waitcade/)에서 바로 설치할 수 있습니다. Python 3.9 이상과 UTF-8을 지원하는 POSIX 터미널이 필요합니다. macOS에서 검증했습니다.
+Python 3.9 이상과 UTF-8 POSIX 터미널이 필요합니다. macOS에서 검증했습니다. [PyPI](https://pypi.org/project/waitcade/) 설치와 일반 명령 연결은 별개입니다. **자동 연결은 0.2.0부터** 지원합니다.
 
 ```sh
-pip install waitcade
-waitcade trial
+uv tool install 'waitcade>=0.2.0'
+waitcade --version
+waitcade enable
+waitcade status
 ```
 
-[uv](https://docs.astral.sh/uv/)를 쓴다면 `uv tool install waitcade`로 설치하거나 `uvx waitcade trial`로 바로 체험하세요. 체험 모드에서는 로그인 없이 12초짜리 모의 작업을 반복합니다. 실제 게임 기록과 체험 기록은 따로 저장됩니다.
+기존 사용자는 설치에 쓴 도구로 업그레이드하세요. 예를 들어 `uv tool upgrade waitcade` 또는 `python3 -m pip install -U 'waitcade>=0.2.0'`를 사용합니다. PyPI에 0.1.0만 보이면 [이 저장소에서 빌드](release/BUILD.md)한 뒤 `uv tool install ./dist/waitcade-0.2.0-py3-none-any.whl`로 설치할 수 있습니다.
+
+체험만 하려면 `uvx waitcade trial` 또는 설치 후 `waitcade trial`을 실행하세요. 로그인 없이 12초짜리 모의 작업을 반복합니다. 체험 기록은 따로 저장됩니다. 임시 실행 환경인 uvx에서 `enable`을 실행하지 마세요.
 
 ## 작업 중에 한 판 즐기기
 
@@ -110,27 +116,38 @@ waitcade trial
 
 게임만 즐기려면 `waitcade play`를 실행하세요. **80열 24행** 이상이면 10종을 모두 즐길 수 있습니다. 72~79열에서는 MOONFIN과 ECLIPSE를 지원합니다. 마우스 클릭이 전달되지 않으면 F8·F9를 사용하세요. Mac에서는 Fn 키가 필요할 수 있습니다.
 
+기본 언어는 한국어입니다. 영어는 `WAITCADE_LANG=en`, 시스템 언어에 맞추려면 `WAITCADE_LANG=auto`를 지정하세요. `WAITCADE_DELAY=1`을 붙이면 안내가 1초 뒤에 나타납니다.
+
 ## 에이전트 연결하기
 
-사용할 CLI를 설치하고 로그인한 뒤 아래 명령 하나를 실행하세요. 전용 폴더에서 새 세션이 열립니다. 이미 열려 있는 세션에는 영향을 주지 않습니다.
+`waitcade enable`을 한 번 실행하고 **새 터미널**을 여세요. 평소 작업 폴더에서 원래 쓰던 명령을 입력하면 됩니다. 기존 세션은 그대로 유지됩니다.
 
-| 에이전트 | 명령 | 처음 실행할 때 |
-| --- | --- | --- |
-| Claude Code | `waitcade claude` | 이번 세션에만 훅 적용, 계획 모드 |
-| Codex CLI | `waitcade codex` | 읽기 전용 샌드박스, `/hooks`에서 훅 5개 검토 |
-| Antigravity CLI | `waitcade agy` | 프로젝트 전용 훅과 전체 화면 모드 |
+| 평소 명령 | 연결 방식 |
+| --- | --- |
+| `codex` | [사용자 훅](https://learn.chatgpt.com/docs/hooks)을 `$CODEX_HOME/hooks.json`에 추가합니다. 기본 위치는 `~/.codex/hooks.json`입니다. 처음에는 `/hooks`에서 WAITCADE 훅 5개를 직접 검토하고 신뢰하세요. |
+| `claude` | 실행할 때만 `--settings`로 [Claude Code 훅](https://code.claude.com/docs/en/hooks)을 전달합니다. 기존 사용자 설정 파일을 수정하지 않습니다. |
+| `agy` | [AGY 사용자 훅](https://antigravity.google/docs/hooks/?tab=cli)을 `~/.gemini/config/hooks.json`의 `waitcade` 그룹에 추가합니다. |
 
-현재 프로젝트 폴더에서 Claude Code와 함께 쓰려면 다음 명령을 실행하세요.
+작업 시작과 종료는 훅으로 감지합니다. 하단 버튼과 게임 입력을 처리하려고 대화형 zsh 또는 Bash에서 셸 함수를 한 번 로드합니다. 연결 시 프로젝트에 파일을 쓰지 않습니다. 명령의 작업 폴더와 권한 설정은 유지합니다.
 
-```sh
-waitcade claude --workspace "$PWD"
+- 변경 경로만 확인하려면 `waitcade enable --dry-run`을 실행하세요. 기본값은 PATH에서 찾은 세 CLI입니다. `waitcade enable codex claude`처럼 선택하면 기존 연결 목록이 해당 목록으로 교체됩니다.
+- zsh는 `.zshrc`, Bash는 `.bashrc`와 로그인 시작 파일에 표시된 블록을 추가합니다. 기본 셸이 다르면 `--shell zsh` 또는 `--shell bash`를 사용하세요. 설정 내역은 `~/.config/waitcade/`에 보관합니다.
+- `waitcade status`는 파일 구성을 검사합니다. 새 셸에서 `type codex` 등으로 함수가 로드됐는지 확인하세요. 기존 별칭과 함수는 우선합니다. 한 번 건너뛰려면 `command codex`처럼 실행하세요. 파이프, `codex exec`, `claude -p`, `agy --print`는 그대로 전달합니다.
+- 전용 폴더에서 시험하려면 기존 `waitcade codex`, `waitcade claude`, `waitcade agy`를 사용하세요. [수동 연결과 제한 사항](release/README.md)
+
+## 연결 해제와 삭제
+
+에이전트에게 아래 프롬프트를 복사해 보내세요.
+
+```text
+WAITCADE를 제거해 줘. 설치된 명령의 경로와 설치 방식을 먼저 확인해 줘.
+0.2.0 이상이면 waitcade disable을 실행하고 waitcade status로 해제를 확인해 줘.
+해제가 실패하면 패키지를 지우지 말고 원인을 알려 줘. 0.1.0은 해제 단계가 없어.
+기존 설치 도구로 waitcade만 제거하고 게임 기록, 다른 훅, 프로젝트 파일은 보존해 줘.
+새 셸에서 기존 CLI 명령이 원래대로 실행되는지 확인해 줘.
 ```
 
-**실제 프로젝트에 연결하기 전** 폴더와 실행 명령을 확인하세요. `--workspace "$PWD"`를 붙이면 현재 프로젝트의 권한 설정이 적용됩니다. Claude는 실행 중에만 훅을 전달합니다. Codex와 AGY는 각각 `.codex/hooks.json`, `.agents/hooks.json`을 만들 수 있습니다. 기존 설정과 다르면 파일을 보존하고 실행을 중단합니다. 로컬 설치 경로가 담긴 훅은 공유 저장소에 커밋하지 마세요. 자세한 내용은 [설치 및 제거 안내](release/README.md)를 참고하세요.
-
-소스나 ZIP을 내려받았다면 macOS에서 `Trial.command`, `Claude.command`, `Codex.command` 또는 `AGY.command`를 열어도 됩니다. [소스 실행 안내](waitcade/README.md)를 참고하세요.
-
-기본 언어는 한국어입니다. 영어는 `WAITCADE_LANG=en`, 시스템 언어에 맞추려면 `WAITCADE_LANG=auto`를 지정하세요. `WAITCADE_DELAY=1`을 붙이면 안내가 1초 뒤에 나타납니다.
+직접 제거하려면 **패키지 삭제 전에** `waitcade disable`을 실행하세요. 연결만 끄고 게임을 남겨도 됩니다. `waitcade status`에서 해제를 확인하고 설치 방법에 맞춰 `uv tool uninstall waitcade`, `pipx uninstall waitcade`, `python3 -m pip uninstall waitcade` 중 하나를 실행한 뒤 새 터미널을 여세요. 이전에 직접 만든 프로젝트 훅은 자동으로 지우지 않습니다.
 
 ## 내 컴퓨터에 저장되는 데이터
 

@@ -6,6 +6,23 @@
 🎮 기다리는 동안 한 판?  [F8 ECLIPSE 이어하기]  [F9 게임 목록]
 ```
 
+## 평소 명령에 연결하기
+
+0.2.0 이상을 설치한 뒤 대화형 zsh 또는 Bash에서 한 번 설정합니다. 패키지 설치만으로는 사용자 설정을 수정하지 않습니다.
+
+```sh
+waitcade enable --dry-run
+waitcade enable
+waitcade status
+```
+
+새 터미널에서 평소 하던 대로 `codex`, `claude`, `agy`를 실행하세요. 현재 폴더와 권한은 그대로 유지됩니다. 특정 도구만 쓰려면 `waitcade enable codex claude`처럼 목록을 지정하세요. 기존 선택은 새 목록으로 교체됩니다. ZIP 사용자는 압축을 푼 고정 경로에서 `./waitcade enable`을 사용하세요.
+
+- `~/.config/waitcade/`에 연결 내역과 셸 함수를 저장합니다. zsh는 `.zshrc`, Bash는 `.bashrc`와 로그인 시작 파일에 로드 블록을 추가합니다. 기존 별칭과 함수는 그대로 둡니다. 새 셸에서 `type codex`로 확인하세요. `command codex`는 한 번 건너뜁니다.
+- Codex는 `$CODEX_HOME/hooks.json` 또는 `~/.codex/hooks.json`을 사용합니다. 첫 실행 시 `/hooks`에서 설치 경로와 명령을 직접 검토하고 신뢰할 훅을 선택하세요. AGY는 `~/.gemini/config/hooks.json`의 `waitcade` 그룹을 사용합니다. Claude는 세션에서만 훅을 적용합니다.
+- Codex의 `--no-daemon`과 AGY의 `--no-server`가 세션을 분리합니다. 파이프, 자동화용 명령, CLI 관리 명령, Claude의 명시적인 `--settings` 등은 연결을 건너뜁니다. 셸 함수를 거치지 않는 앱과 절대 경로 호출은 지원하지 않습니다.
+- 업데이트나 이동 뒤에는 `waitcade enable`을 다시 실행하세요. **삭제 전에** `waitcade disable`로 등록을 해제하고 `waitcade status`를 확인하세요. 셸을 다시 열면 원래 명령을 사용합니다. 직접 추가했던 프로젝트 훅과 저장 기록은 남습니다.
+
 ## 바로 시작
 
 macOS에서 Python 3.9 이상과 UTF-8 터미널이 필요합니다. 10종 모두 즐기려면 80열 24행 이상을 권장합니다. 72~79열에서는 MOONFIN과 ECLIPSE를 지원합니다. 이 패키지는 Python 표준 라이브러리를 사용합니다. 에이전트와 함께 쓰려면 해당 CLI를 따로 설치하고 로그인하세요.
@@ -32,7 +49,7 @@ uv를 사용한다면 `uv tool install waitcade`로 설치하거나 `uvx waitcad
 **Python wheel**을 받았다면 다음처럼 설치할 수 있습니다. 설치 후에는 어느 폴더에서나 `waitcade` 명령을 사용합니다.
 
 ```sh
-uv tool install ./waitcade-0.1.0-py3-none-any.whl
+uv tool install ./waitcade-0.2.0-py3-none-any.whl
 waitcade trial
 waitcade claude
 ```
@@ -44,9 +61,9 @@ waitcade claude
 3. 다음 작업에서 왼쪽 버튼 또는 F8로 현재 화면에서 가능한 가장 최근 저장 게임을 이어갑니다. 저장 기록이 없으면 ECLIPSE로 시작합니다. 목록에서 ↑↓로 선택하고 Enter로 실행합니다. Esc로 돌아갑니다.
 4. 안내를 무시하면 입력은 계속 에이전트로 전달되고 작업이 끝나면 안내만 사라집니다. 너무 빨리 끝나는 작업에는 `WAITCADE_DELAY=1 waitcade claude`처럼 지연 시간을 줄여 보세요.
 
-## 실제 프로젝트에서 사용
+## 전용 실행기와 프로젝트별 설정
 
-기본 실행은 전용 폴더를 사용합니다. 실제 프로젝트에서 실행하려면 예를 들어 `waitcade claude --workspace "$PWD"`를 사용하세요. 실행 중인 세션에 나중에 연결할 수는 없습니다. 기존 CLI 명령은 그대로 유지됩니다.
+아래 표의 명시적인 `waitcade <CLI>` 명령은 전용 폴더를 사용합니다. 실제 프로젝트에서 실행하려면 예를 들어 `waitcade claude --workspace "$PWD"`를 사용하세요. 실행 중인 세션에 나중에 연결할 수는 없습니다. 기존 CLI 명령은 그대로 유지됩니다.
 
 | 명령 | 처음 실행할 때 |
 | --- | --- |
@@ -63,8 +80,10 @@ waitcade claude
 
 ## English
 
+Run `waitcade enable` once for zsh or Bash, then open a new terminal and use `codex`, `claude` or `agy` as usual. Review the five new Codex hooks in `/hooks`. Run `waitcade disable` before uninstalling.
+
 Play ten terminal games while Claude Code, Codex CLI or Antigravity CLI works. Requires Python 3.9+ and a UTF-8 POSIX terminal. Tested on macOS. Use 80×24 or larger. Install from [PyPI](https://pypi.org/project/waitcade/) with `pip install waitcade` or `uv tool install waitcade`, then run `waitcade trial --lang en`. In the extracted ZIP directory, run `./waitcade trial --lang en` for an offline demo. After installation use `WAITCADE_LANG=en waitcade claude`, `waitcade codex` or `waitcade agy`. Each CLI requires its own installation and login.
 
 Click the bottom row or press F8 to resume and F9 to browse. Enter returns to the agent when a response arrives. Space continues playing. The launcher, MOONFIN and ECLIPSE support English and Korean. The other eight games use Korean in-game.
 
-The default workspace is separate. Claude uses per-session hooks. Codex and AGY create local hook files. Review paths and commands before granting trust. Use `--workspace "$PWD"` for your current project. This can create local hook files for Codex and AGY. Existing configurations are preserved. Uninstalling leaves game saves and workspaces intact.
+The explicit `waitcade <CLI>` launchers use separate workspaces. Claude uses per-session hooks. Codex and AGY create local hook files. Review paths and commands before granting trust. Use `--workspace "$PWD"` for your current project. This can create local hook files for Codex and AGY. Existing configurations are preserved. Uninstalling leaves game saves and workspaces intact.

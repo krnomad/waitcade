@@ -17,7 +17,7 @@ DIST = ROOT / "dist"
 VERSION = (HERE / "VERSION").read_text().strip()
 GAMES = runpy.run_path(str(ROOT / "waitcade/catalog.py"))["GAMES"]
 MODULES = {
-    "waitcade": "arcade catalog extra game_state invitation terminal trial waitcade_gate waitcade_i18n",
+    "waitcade": "arcade catalog extra game_state integration invitation terminal trial waitcade_gate waitcade_i18n",
     "moonfin": "art ocean screens suspend texts_en voyage waitcade_gate waitcade_i18n",
     "eclipse": "battle beasts dragon effects guardians journey moon_ui pixels screens sky suspend texts_en waitcade_gate waitcade_i18n",
     "sunshift": "art race screens tour",

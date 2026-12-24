@@ -407,7 +407,29 @@ def launch(cmd, *, legacy_claude=False):
     raise SystemExit(terminal.run(cmd, state_dir(), SCRIPT, delay_seconds(), legacy_claude))
 
 
+def auto(agent, args):
+    """The shell function leaves cwd, permissions and user arguments intact."""
+    from integration import interactive
+
+    binary = shutil.which(agent)
+    if not binary:
+        sys.exit(f"{agent} not found")
+    if not interactive(agent, args):
+        os.execv(binary, [binary, *args])
+    if agent == "claude":
+        version = claude_version(binary)
+        settings = json.dumps(config(agent, version))
+        os.environ.setdefault("CLAUDE_CODE_NO_FLICKER", "1")
+        launch([binary, "--settings", settings, *args], legacy_claude=version < (2, 1, 335))
+    elif agent == "codex":
+        launch([binary, *([] if "--no-daemon" in args else ["--no-daemon"]), *args])
+    else:
+        launch(agy_command([binary, *args]))
+
+
 def main():
+    if len(sys.argv) >= 3 and sys.argv[1] == "_auto" and sys.argv[2] in EVENTS:
+        return auto(sys.argv[2], sys.argv[3:])
     cli = argparse.ArgumentParser(
         prog="waitcade",
         description="Play while your coding agent works. Run without arguments for all ten games.",
@@ -420,6 +442,19 @@ def main():
         version="WAITCADE " + (version.read_text().strip() if version.exists() else "dev"),
     )
     sub = cli.add_subparsers(dest="action", required=True)
+    enable = sub.add_parser(
+        "enable", help="Connect ordinary CLI commands in your interactive shell"
+    )
+    enable.add_argument(
+        "agents", nargs="*", metavar="AGENT", help="codex, claude, agy (default: all installed)"
+    )
+    enable.add_argument("--shell", choices=("bash", "zsh"), help="Default: your login shell")
+    disable = sub.add_parser("disable", help="Remove user integration and keep game saves")
+    for parser in (enable, disable):
+        parser.add_argument(
+            "--dry-run", action="store_true", help="Show changes without writing files"
+        )
+    sub.add_parser("status", help="Check installed shell and hook settings")
     for name in ("agy", "codex", "claude"):
         setup = sub.add_parser(name, help=f"Start {name} with WAITCADE in a dedicated folder")
         setup.add_argument("--workspace", type=Path, help="Use an existing project folder")
@@ -454,7 +489,14 @@ def main():
         getattr(a, "prepare", False) or sys.stdin.isatty() and sys.stdout.isatty()
     ):
         sys.exit("Please run Waitcade in an interactive terminal.")
-    if a.action in ("agy", "codex", "claude"):
+    if a.action in ("enable", "disable", "status"):
+        import integration
+
+        try:
+            integration.manage(a, config, SCRIPT)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            sys.exit(f"WAITCADE: {error}")
+    elif a.action in ("agy", "codex", "claude"):
         playground(a.workspace, a.action, a.prepare)
     elif a.action == "trial":
         folder = state_dir() / "trial"
