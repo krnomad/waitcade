@@ -1,16 +1,89 @@
-# WAITCADE
+# WAITCADE  [![PyPI](https://img.shields.io/pypi/v/waitcade)](https://pypi.org/project/waitcade/) [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB)](https://pypi.org/project/waitcade/#files)
 
-[![PyPI](https://img.shields.io/pypi/v/waitcade)](https://pypi.org/project/waitcade/) [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB)](https://pypi.org/project/waitcade/#files)
+**English** · [한국어](README.ko.md) · [Ten games](#ten-games) · [Manual install](#install-from-pypi-and-try-it) · [Use your agent](#use-your-agent)
 
-**Play a round while your coding agent works.** Ten terminal games for Claude Code, Codex CLI and Antigravity CLI. When the reply arrives, your game saves and pauses. Press Enter to read the answer, then pick up where you left off during the next task.
+**Play a round while your coding agent works.** Your game saves when the reply arrives. Resume it on the next task.
 
-**English** · [한국어](README.ko.md) · [Game library](#ten-games) · [Build and release](release/BUILD.md)
+**Copy this prompt into your coding agent to install WAITCADE.**
 
 ```text
-🎮 A quick game?  [F8 Resume ECLIPSE]  [F9 Games]
+Install waitcade from PyPI with uv tool install waitcade, pipx, or a dedicated
+virtual environment. Leave my projects and agent settings unchanged. Verify
+waitcade --version. Show me how to run the English trial in a new terminal
+and launch it with whichever of Claude Code, Codex CLI or Antigravity I have.
 ```
 
-The invitation appears about three seconds into a task. Until you choose a game, your input stays with the agent. If the task finishes first, the invitation never appears.
+<p align="center">
+  <a href="tui-game-3-eclipse/README.md"><img src="docs/previews/eclipse-dragon.gif" width="760" alt="A rider reflecting a fireball from the dragon coiled around the moon in ECLIPSE"></a><br>
+  <strong>ECLIPSE</strong> · Press <kbd>Space</kbd> just as the dragon’s fireball reaches you.
+</p>
+
+## Ten games
+
+Click a preview for the controls. MOONFIN and ECLIPSE support English and Korean. The other eight games use Korean. Some scenes contain brief flashes.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="tui-game-3-eclipse/README.md"><img src="docs/previews/eclipse.gif" width="400" alt="A phoenix fires at the rider"></a><br>
+      <strong><a href="tui-game-3-eclipse/README.md">ECLIPSE</a></strong><br>
+      Reflect the phoenix’s fire back at it.
+    </td>
+    <td width="50%" valign="top">
+      <a href="tui-game-2-car-racing/README.md"><img src="docs/previews/sunshift.gif" width="400" alt="A mint coupe rounding a coastal bend"></a><br>
+      <strong><a href="tui-game-2-car-racing/README.md">SUNSHIFT</a></strong><br>
+      Dodge traffic on a sunset coastal drive.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="tui-game/README.md"><img src="docs/previews/moonfin.gif" width="400" alt="A fishing line drops among colorful fish"></a><br>
+      <strong><a href="tui-game/README.md">MOONFIN</a></strong><br>
+      Wait for a bite, then reel in your catch.
+    </td>
+    <td width="50%" valign="top">
+      <a href="tui-game-9-skyhook/README.md"><img src="docs/previews/skyhook.gif" width="400" alt="A runner swings between floating rings"></a><br>
+      <strong><a href="tui-game-9-skyhook/README.md">SKYHOOK</a></strong><br>
+      Let go at the top of your swing to clear the rooftops.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="tui-game-6-shadow-blade/README.md"><img src="docs/previews/shadow-blade.gif" width="400" alt="Two swordsmen clash in a bamboo grove"></a><br>
+      <strong><a href="tui-game-6-shadow-blade/README.md">SHADOW BLADE</a></strong><br>
+      Parry a sword strike in the rain and counterattack.
+    </td>
+    <td width="50%" valign="top">
+      <a href="tui-game-8-moonshot/README.md"><img src="docs/previews/moonshot.gif" width="400" alt="A batter swings at a pitch under a pink sky"></a><br>
+      <strong><a href="tui-game-8-moonshot/README.md">MOONSHOT</a></strong><br>
+      Read the pitch and send it over the fence.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="tui-game-12-bungeoppang/README.md"><img src="docs/previews/bungeoppang.gif" width="400" alt="Golden pastries cooking at a snowy street stall"></a><br>
+      <strong><a href="tui-game-12-bungeoppang/README.md">Snowy Bungeoppang</a></strong><br>
+      Fill three molds and serve hot fish-shaped pastries.
+    </td>
+    <td width="50%" valign="top">
+      <a href="tui-game-13-pcbang/README.md"><img src="docs/previews/pcbang.gif" width="400" alt="Players filling the rows of a neon PC café"></a><br>
+      <strong><a href="tui-game-13-pcbang/README.md">Starlight PC Café</a></strong><br>
+      Seat late-night gaming groups together as your café grows.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="tui-game-10-black-rain/README.md"><img src="docs/previews/black-rain.gif" width="400" alt="Rain reveals a silhouette under the crosshair"></a><br>
+      <strong><a href="tui-game-10-black-rain/README.md">BLACK RAIN</a></strong><br>
+      Aim where the rain breaks to hit an invisible target.
+    </td>
+    <td width="50%" valign="top">
+      <a href="tui-game-11-backspace/README.md"><img src="docs/previews/backspace.gif" width="400" alt="A cursor weaving through a swarm of text"></a><br>
+      <strong><a href="tui-game-11-backspace/README.md">BACKSPACE</a></strong><br>
+      Draw a loop with your cursor to capture stray text.
+    </td>
+  </tr>
+</table>
 
 ## Install from PyPI and try it
 
@@ -22,6 +95,14 @@ waitcade trial --lang en
 ```
 
 Prefer [uv](https://docs.astral.sh/uv/)? Install with `uv tool install waitcade` or try it directly with `uvx waitcade trial --lang en`. The offline trial simulates a 12-second task, needs no account and keeps separate saves.
+
+## Play while you wait
+
+```text
+🎮 A quick game?  [F8 Resume ECLIPSE]  [F9 Games]
+```
+
+The invitation appears about three seconds into a task. Until you choose a game, your input stays with the agent. If the task finishes first, the invitation never appears.
 
 1. Click **Games** or press **F9**. Choose a game with ↑/↓ and Enter. Esc closes the library.
 2. When the task finishes, press **Enter** to return to the reply or **Space** to keep playing.
@@ -48,23 +129,6 @@ WAITCADE_LANG=en waitcade claude --workspace "$PWD"
 **Before using an existing project**, review the folder and commands. Adding `--workspace "$PWD"` uses the project's normal permissions. Claude passes hooks for this session only. Codex and AGY can create `.codex/hooks.json` or `.agents/hooks.json` in that project. If the hook settings conflict, WAITCADE stops and leaves them intact. Keep machine-specific paths out of shared commits. For setup and removal see the [installation guide](release/README.md).
 
 If you have the source or portable ZIP, macOS also supports `Trial.command`, `Claude.command`, `Codex.command` and `AGY.command`. See the [source guide](waitcade/README.md).
-
-## Ten games
-
-[![MOONFIN fishing in the terminal](tui-game/preview.gif)](tui-game/README.md)
-
-| Game | Your next move | In-game text |
-| --- | --- | --- |
-| [MOONFIN](tui-game/README.md) | Cast a line and reel in a catch | EN / KO |
-| [ECLIPSE](tui-game-3-eclipse/README.md) | Reflect attacks from four guardians | EN / KO |
-| [SUNSHIFT](tui-game-2-car-racing/README.md) | Weave through traffic and dodge oil slicks | KO |
-| [SHADOW BLADE](tui-game-6-shadow-blade/README.md) | Time a parry in a rainy bamboo grove | KO |
-| [MOONSHOT](tui-game-8-moonshot/README.md) | Read the pitch and hit a home run | KO |
-| [SKYHOOK](tui-game-9-skyhook/README.md) | Swing through rings and land safely | KO |
-| [BLACK RAIN](tui-game-10-black-rain/README.md) | Spot a hidden target in the falling rain (flashes) | KO |
-| [BACKSPACE](tui-game-11-backspace/README.md) | Capture territory with your cursor | KO |
-| [눈꽃 붕어빵](tui-game-12-bungeoppang/README.md) | Run a winter street pastry stall | KO |
-| [별밤 PC방](tui-game-13-pcbang/README.md) | Manage a late-night PC café | KO |
 
 The launcher defaults to Korean. Set `WAITCADE_LANG=en` for English or `auto` to follow your locale. Use `WAITCADE_DELAY=1` to show the invitation after one second.
 
