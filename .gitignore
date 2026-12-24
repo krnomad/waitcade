@@ -1,0 +1,22 @@
+# Local research, tools and agent settings
+/arcade-research/
+.claude/
+.codex/
+.agents/
+.env
+.env.*
+.pypirc
+.DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ruff_cache/
+.pytest_cache/
+/dist/
+/build/
+# Personal game state
+/tui-game*/*.json
+/tui-game*/.best*
+/tui-game*/*.tmp
+*.log
